@@ -1,20 +1,27 @@
 name: Deploy lên Cloudflare Pages
 
-# Mỗi lần đẩy code lên nhánh master, tự build và deploy.
-# Không cần Cloudflare có quyền truy cập GitHub.
+# Hai bước, không phải một:
+#   check  — build và tự kiểm tra (trang đủ, link không hỏng, không còn chỗ chưa viết)
+#   deploy — chỉ chạy khi check đạt, và chỉ chạy sau khi có người bấm duyệt
+#
+# Môi trường `production` giữ chỗ duyệt: người duyệt được khai trong
+# Settings → Environments → production → Required reviewers. Không có người
+# duyệt thì job đứng chờ, không tự chạy.
 
 on:
   push:
     branches: [master]
   workflow_dispatch: # cho phép bấm chạy tay từ tab Actions
 
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      deployments: write
+# Hai lần đẩy liền nhau không được deploy chồng lên nhau.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
 
+jobs:
+  check:
+    name: Kiểm tra bản build
+    runs-on: ubuntu-latest
     steps:
       - name: Lấy mã nguồn
         uses: actions/checkout@v4
@@ -33,9 +40,55 @@ jobs:
         env:
           PUBLIC_SITE: https://thokieuoanh.pages.dev
 
+      # Chốt chặn: đếm trang, đếm bài, link nội bộ, meta, chỗ chưa viết.
+      # Đỏ ở đây thì job deploy không bao giờ bắt đầu.
+      - name: Tự kiểm tra
+        run: node scripts/check-build.mjs
+
+      - name: Lưu bản build cho bước deploy
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 3
+
+  deploy:
+    name: Deploy (cần duyệt)
+    needs: check
+    runs-on: ubuntu-latest
+    environment: production # ← chỗ dừng chờ duyệt
+    permissions:
+      contents: read
+      deployments: write
+
+    steps:
+      - name: Lấy bản build đã kiểm tra
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
       - name: Deploy
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy dist --project-name=thokieuoanh --branch=master
+
+      # Deploy xong mới là lúc biết nó có thật sự sống: CDN có độ trễ vài giây.
+      - name: Kiểm tra trang thật
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 8); do
+            html=$(curl -fsS -m 15 https://thokieuoanh.pages.dev/ || true)
+            if [ -n "$html" ] && printf '%s' "$html" | grep -q 'Kiều Oanh'; then
+              n=$(printf '%s' "$html" | grep -o 'href="/tho/[^"]*"' | wc -l)
+              echo "Trang chủ trả về 200, $n link bài thơ."
+              [ "$n" -ge 3 ] || { echo "Quá ít link bài thơ — trang có thể đang rỗng."; exit 1; }
+              exit 0
+            fi
+            echo "lần $i: chưa thấy nội dung mới, chờ 5s"
+            sleep 5
+          done
+          echo "Trang chủ không trả về nội dung mong đợi sau 40s."
+          exit 1
