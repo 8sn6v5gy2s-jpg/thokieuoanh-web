@@ -192,13 +192,14 @@ const poemSchema = {
     gap: 0.1rem;
     padding: 0.15rem;
     border: 1px solid var(--rule);
-    border-radius: 999px;
+    border-radius: var(--r-pill);
+    border-color: var(--rule-strong);
     background: var(--paper-soft);
     flex: 0 1 auto;
     min-width: 0;
     transition: border-color 0.2s ease;
   }
-  .audio-ctl.is-playing { border-color: color-mix(in srgb, var(--moss) 45%, var(--rule)); }
+  .audio-ctl.is-playing { border-color: var(--moss-underline); }
   .audio-ctl__play {
     display: grid;
     place-items: center;
@@ -206,9 +207,9 @@ const poemSchema = {
     min-height: 44px;
     padding: 0;
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--r-pill);
     background: none;
-    color: var(--ink-faint);
+    color: var(--moss-deep);
     cursor: pointer;
     flex: 0 0 auto;
     transition: background 0.15s ease, color 0.15s ease;
@@ -236,21 +237,22 @@ const poemSchema = {
     margin: 0 0.1rem;
     cursor: pointer;
   }
+  /* 3px: ở 2px vạch đã phát đọc thành một đường kẻ, không đọc thành vị trí. */
   .audio-ctl__seek::-webkit-slider-runnable-track {
-    height: 2px;
+    height: 3px;
     border-radius: 2px;
-    background: linear-gradient(to right, var(--moss) var(--p, 0%), var(--rule) var(--p, 0%));
+    background: linear-gradient(to right, var(--moss-deep) var(--p, 0%), var(--rule) var(--p, 0%));
   }
-  .audio-ctl__seek::-moz-range-track { height: 2px; border-radius: 2px; background: var(--rule); }
-  .audio-ctl__seek::-moz-range-progress { height: 2px; border-radius: 2px; background: var(--moss); }
+  .audio-ctl__seek::-moz-range-track { height: 3px; border-radius: 2px; background: var(--rule); }
+  .audio-ctl__seek::-moz-range-progress { height: 3px; border-radius: 2px; background: var(--moss-deep); }
   .audio-ctl__seek::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
     width: 11px;
     height: 11px;
-    margin-top: -4.5px;
+    margin-top: -4px;
     border-radius: 50%;
-    background: var(--moss);
+    background: var(--moss-deep);
     border: 0;
     opacity: 0;
     transition: opacity 0.15s ease;
@@ -260,7 +262,7 @@ const poemSchema = {
     height: 11px;
     border: 0;
     border-radius: 50%;
-    background: var(--moss);
+    background: var(--moss-deep);
     opacity: 0;
   }
   .audio-ctl:hover .audio-ctl__seek::-webkit-slider-thumb,
@@ -271,8 +273,8 @@ const poemSchema = {
 
   .audio-ctl__time {
     font-family: var(--sans);
-    font-size: 0.7rem;
-    letter-spacing: 0.02em;
+    font-size: var(--step--2);
+    letter-spacing: normal;
     color: var(--ink-faint);
     font-variant-numeric: tabular-nums;
     min-width: 2.6em;
@@ -286,8 +288,8 @@ const poemSchema = {
     border-radius: 999px;
     background: none;
     font-family: var(--sans);
-    font-size: 0.7rem;
-    letter-spacing: 0.02em;
+    font-size: var(--step--2);
+    letter-spacing: normal;
     color: var(--ink-faint);
     cursor: pointer;
     transition: background 0.15s ease, color 0.15s ease;
@@ -340,17 +342,17 @@ const poemSchema = {
     padding: 0 var(--s-4);
     font: inherit;
     font-size: var(--step--1);
-    letter-spacing: 0.06em;
+    letter-spacing: normal;
     color: var(--moss-deep);
     background: transparent;
-    border: 1px solid var(--rule);
-    border-radius: 999px;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--r-pill);
     cursor: pointer;
     transition: border-color 200ms ease, background-color 200ms ease, color 200ms ease;
   }
   .poem-draw__btn:hover {
     border-color: var(--moss);
-    background: color-mix(in srgb, var(--moss) 8%, transparent);
+    background: var(--moss-wash);
   }
   .poem-draw__btn:active {
     transform: translateY(1px);
@@ -377,17 +379,17 @@ const poemSchema = {
     padding: 0 var(--s-4);
     font: inherit;
     font-size: var(--step--1);
-    letter-spacing: 0.06em;
+    letter-spacing: normal;
     color: var(--moss-deep);
     background: transparent;
-    border: 1px solid var(--rule);
-    border-radius: 999px;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--r-pill);
     cursor: pointer;
     transition: border-color 200ms ease, background-color 200ms ease, color 200ms ease;
   }
   .poem-action:hover {
     border-color: var(--moss);
-    background: color-mix(in srgb, var(--moss) 8%, transparent);
+    background: var(--moss-wash);
   }
   .poem-action:active {
     transform: translateY(1px);
@@ -398,7 +400,7 @@ const poemSchema = {
   }
   .poem-action__note {
     text-align: center;
-    font-size: var(--step--2, 0.78rem);
+    font-size: var(--step--2);
     color: var(--ink-faint);
     min-height: 1.4em;
     margin-top: var(--s-2);

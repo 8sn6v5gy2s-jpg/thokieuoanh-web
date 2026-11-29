@@ -44,12 +44,25 @@
   --ink:          #2B2620;
   --ink-soft:     #5C5347;
   --ink-faint:    #6E6455;
-  --rule:         #DED4BF;
+  --rule:         #DED4BF;      /* decorative hairline only */
+  --rule-strong:  #938875;      /* control boundaries — 3.37:1 on paper */
 
   /* Accents — muted, garden-ish */
   --moss:         #5C7355;
   --moss-deep:    #44553F;
-  --clay:         #9A6446;
+  --clay:         #8E5B3D;      /* darkened for 5.07:1 on --paper-soft */
+
+  /* Mixes — every translucent accent in the site comes from these */
+  --moss-wash:      color-mix(in srgb, var(--moss) 8%,  transparent);
+  --moss-line:      color-mix(in srgb, var(--moss) 25%, transparent);
+  --moss-underline: color-mix(in srgb, var(--moss) 45%, transparent);
+  --featured-ground: color-mix(in srgb, var(--paper-soft) 60%, transparent);
+  --scrim:          color-mix(in srgb, var(--ink) 32%, transparent);
+
+  /* Radii */
+  --r-pill: 999px;
+  --r-box:  4px;
+  --r-mark: 2px;
 
   /* Type */
   --serif: 'Source Serif', Georgia, 'Times New Roman', serif;
@@ -60,8 +73,9 @@
   --measure-wide: 60rem;
   --line:         1.85;
 
-  --step--1: 0.9rem;
-  --step-0:  1.0625rem;
+  --step--2: 0.8125rem;   /* UI floor: tags, meta, control labels */
+  --step--1: 0.9rem;      /* UI only */
+  --step-0:  1.0625rem;   /* anything a reader reads */
   --step-1:  1.25rem;
   --step-2:  1.5rem;
   --step-3:  clamp(1.65rem, 1.2rem + 1.6vw, 2.15rem);
@@ -106,8 +120,7 @@ body {
   line-height: var(--line);
   font-weight: 400;
   font-variant-ligatures: common-ligatures;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
+  font-kerning: normal;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -117,17 +130,18 @@ img, svg { display: block; max-width: 100%; }
 
 a {
   color: var(--moss-deep);
-  text-decoration-color: color-mix(in srgb, var(--moss) 40%, transparent);
+  text-decoration-color: var(--moss-underline);
   text-underline-offset: 0.2em;
   text-decoration-thickness: 1px;
   transition: color 140ms ease, text-decoration-color 140ms ease;
 }
 a:hover { color: var(--moss); text-decoration-color: var(--moss); }
 
+/* Radius is NOT overridden here: an outline follows the element's own radius,
+   so a pill stays a pill while focused. */
 :focus-visible {
   outline: 2px solid var(--moss);
-  outline-offset: 3px;
-  border-radius: 2px;
+  outline-offset: 2px;
 }
 
 /* ---------- Layout helpers ---------- */
@@ -203,7 +217,7 @@ main { flex: 1; }
   font-family: var(--serif);
   font-size: var(--step-1);
   font-weight: 500;
-  letter-spacing: 0.01em;
+  letter-spacing: normal;
   color: var(--ink);
   text-decoration: none;
   line-height: 1.2;
@@ -214,7 +228,7 @@ main { flex: 1; }
   font-size: var(--step--1);
   font-weight: 400;
   font-style: italic;
-  letter-spacing: 0.04em;
+  letter-spacing: normal;
   color: var(--ink-faint);
   margin-top: 0.15em;
 }
@@ -236,7 +250,7 @@ main { flex: 1; }
   display: flex;
   gap: clamp(1rem, 3vw, 1.75rem);
   font-size: var(--step--1);
-  letter-spacing: 0.03em;
+  letter-spacing: normal;
 }
 .nav a {
   color: var(--ink-soft);
@@ -267,8 +281,9 @@ main { flex: 1; }
   align-items: baseline;
 }
 .site-footer a { color: var(--ink-faint); }
-/* lời cảm ơn chuyển từ cuối trang chủ xuống đây */
-.site-footer__note { color: var(--ink-soft); max-width: 34rem; }
+/* lời cảm ơn chuyển từ cuối trang chủ xuống đây. Câu này là chữ để đọc, không phải nhãn:
+   dùng --step-0, không phải --step--1. */
+.site-footer__note { color: var(--ink-soft); max-width: 34rem; font-size: var(--step-0); }
 
 .to-top {
   display: inline-flex;
@@ -276,19 +291,20 @@ main { flex: 1; }
   gap: 0.4rem;
   font: inherit;
   font-size: var(--step--1);
-  letter-spacing: 0.03em;
+  letter-spacing: normal;
+  min-height: 44px;
   background: none;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   color: var(--ink-faint);
   cursor: pointer;
-  padding: 0.3rem 0.7rem 0.3rem 0.5rem;
+  padding: 0.3rem 0.9rem 0.3rem 0.7rem;
   transition: color 160ms ease, border-color 160ms ease, background 160ms ease, transform 160ms ease;
 }
 .to-top:hover {
   color: var(--moss-deep);
-  border-color: color-mix(in srgb, var(--moss) 30%, transparent);
-  background: color-mix(in srgb, var(--moss) 6%, transparent);
+  border-color: var(--moss-line);
+  background: var(--moss-wash);
 }
 .to-top:active { transform: translateY(-1px); }
 .to-top svg { flex: none; }
@@ -313,12 +329,14 @@ main { flex: 1; }
 .rule-ornament svg { width: auto; height: auto; max-width: 100%; color: var(--moss); opacity: 0.75; }
 
 /* ---------- Section headings ---------- */
+/* Nhãn: sans, 500, clay. KHÔNG in hoa, KHÔNG giãn chữ — dấu tiếng Việt là một phần
+   của chữ, in hoa + tracking tách dấu ra khỏi nguyên âm. */
 .eyebrow {
   font-family: var(--sans);
   font-size: var(--step--1);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--clay);
   font-weight: 500;
   margin-bottom: var(--s-2);
 }
@@ -354,18 +372,22 @@ main { flex: 1; }
   line-height: 1.3;
   color: var(--ink);
   margin-bottom: var(--s-1);
+  text-wrap: balance;
   transition: color 160ms ease;
 }
 .poem-card__link:hover .poem-card__title { color: var(--moss-deep); }
 .poem-card__excerpt {
   color: var(--ink-soft);
-  font-size: var(--step--1);
+  /* Trích đoạn là chữ để đọc: cùng cỡ với body, không xuống --step--1.
+     Italic 300 trên nền kem là chỗ yếu nhất của bản cũ. */
+  font-size: var(--step-0);
   line-height: 1.7;
   font-style: italic;
+  font-weight: 400;
 }
 .poem-card__meta {
   margin-top: var(--s-2);
-  font-size: 0.82rem;
+  font-size: var(--step--2);
   /* chữ thường, không giãn chữ: "MƯỜI" ở dạng in hoa + tracking đọc thành nhiễu */
   letter-spacing: normal;
   color: var(--ink-faint);
@@ -380,19 +402,30 @@ main { flex: 1; }
   padding: 0;
 }
 .tag {
-  font-size: 0.78rem;
-  letter-spacing: 0.05em;
+  position: relative;
+  font-size: var(--step--2);
+  letter-spacing: normal;
   color: var(--moss-deep);
-  background: color-mix(in srgb, var(--moss) 9%, transparent);
-  border: 1px solid color-mix(in srgb, var(--moss) 22%, transparent);
+  background: var(--moss-wash);
+  /* Viền là thứ nói "bấm được": dùng --rule-strong (3.37:1), không phải --rule.
+     Moss 25% chỉ được 1.39:1 — nhạt hơn cả sợi chỉ cũ. */
+  border: 1px solid var(--rule-strong);
   padding: 0.15rem 0.6rem;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   text-decoration: none;
   transition: background 140ms ease, border-color 140ms ease;
 }
+/* Vùng chạm 44px mà không phình cái pill ra. */
+.tag::after {
+  content: '';
+  position: absolute;
+  inset: 50% -4px auto;
+  height: 44px;
+  translate: 0 -50%;
+}
 .tag:hover {
-  background: color-mix(in srgb, var(--moss) 16%, transparent);
-  border-color: color-mix(in srgb, var(--moss) 40%, transparent);
+  background: color-mix(in srgb, var(--moss) 14%, transparent);
+  border-color: var(--moss);
   color: var(--moss-deep);
 }
 
@@ -412,11 +445,12 @@ main { flex: 1; }
   line-height: 1.2;
   letter-spacing: -0.015em;
   margin-bottom: var(--s-2);
+  text-wrap: balance;
 }
 .poem-page__meta {
   font-size: var(--step--1);
   color: var(--ink-faint);
-  letter-spacing: 0.05em;
+  letter-spacing: normal;
   font-variant-numeric: oldstyle-nums;
 }
 .poem-page__body {
@@ -439,10 +473,10 @@ main { flex: 1; }
   display: inline-flex;
   align-items: center;
   gap: 0.1rem;
-  margin-top: var(--s-3);
+  /* Không margin riêng: khoảng cách do .poem-tools quyết định bằng gap. */
   padding: 0.15rem;
-  border: 1px solid var(--rule);
-  border-radius: 999px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r-pill);
   background: var(--paper-soft);
 }
 .font-ctl button {
@@ -469,8 +503,8 @@ main { flex: 1; }
   min-width: 3.2em;
   padding: 0 0.35rem;
   font-family: var(--sans);
-  font-size: 0.7rem;
-  letter-spacing: 0.02em;
+  font-size: var(--step--2);
+  letter-spacing: normal;
   color: var(--ink-faint);
   text-align: center;
 }
@@ -495,11 +529,12 @@ main { flex: 1; }
   line-height: 1.08;
   letter-spacing: -0.025em;
   margin-bottom: var(--s-2);
+  text-wrap: balance;
 }
 .hero__tagline {
   font-size: var(--step-1);
   font-style: italic;
-  font-weight: 300;
+  font-weight: 400;
   color: var(--ink-soft);
   max-width: 30rem;
   margin-inline: auto;
@@ -509,16 +544,18 @@ main { flex: 1; }
 /* ---------- Featured poem block ---------- */
 .featured {
   border: 1px solid var(--rule);
-  background: color-mix(in srgb, var(--paper-soft) 60%, transparent);
-  border-radius: 3px;
+  background: var(--featured-ground);
+  border-radius: var(--r-box);
   padding: clamp(2rem, 5vw, 3.5rem);
   text-align: center;
   position: relative;
 }
 .featured__label {
-  font-size: 0.76rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-family: var(--sans);
+  font-size: var(--step--1);
+  letter-spacing: normal;
+  text-transform: none;
+  font-weight: 500;
   color: var(--clay);
   margin-bottom: var(--s-4);
 }
@@ -527,26 +564,35 @@ main { flex: 1; }
   letter-spacing: -0.01em;
   font-weight: 400;
   margin-bottom: var(--s-4);
+  text-wrap: balance;
 }
 .featured__excerpt {
   font-style: italic;
+  font-weight: 400;
+  font-size: var(--step-0);
   color: var(--ink-soft);
   max-width: 32rem;
   margin-inline: auto;
   line-height: 1.85;
   white-space: pre-line;
 }
+/* Một kiểu duy nhất cho mọi "xem thêm" — nhà thơ không cần hai class
+   giống nhau ở hai trang. */
+.more-link,
 .featured__link {
   display: inline-block;
   margin-top: var(--s-5);
+  font-family: var(--sans);
   font-size: var(--step--1);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--moss-deep);
   text-decoration: none;
-  border-bottom: 1px solid color-mix(in srgb, var(--moss) 45%, transparent);
+  border-bottom: 1px solid var(--moss-underline);
   padding-bottom: 0.2em;
 }
+.more-link:hover,
 .featured__link:hover { border-bottom-color: var(--moss); }
 
 /* ---------- Index page controls ---------- */
@@ -561,15 +607,18 @@ main { flex: 1; }
 .filter-btn {
   font: inherit;
   font-size: var(--step--1);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   background: transparent;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--rule-strong);
   color: var(--ink-soft);
   padding: 0.35rem 0.9rem;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   cursor: pointer;
-  transition: all 140ms ease;
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
 }
-.filter-btn:hover { border-color: var(--moss); color: var(--moss-deep); }
+.filter-btn:hover { border-color: var(--moss); background: var(--moss-wash); color: var(--moss-deep); }
 .filter-btn[aria-pressed='true'] {
   background: var(--moss-deep);
   border-color: var(--moss-deep);
@@ -594,6 +643,7 @@ main { flex: 1; }
   letter-spacing: -0.02em;
   line-height: 1.15;
   margin-bottom: var(--s-3);
+  text-wrap: balance;
 }
 .page-head__lede {
   font-size: var(--step-1);
@@ -606,7 +656,7 @@ main { flex: 1; }
 .search-toggle {
   font: inherit;
   font-size: var(--step--1);
-  letter-spacing: 0.03em;
+  letter-spacing: normal;
   background: none;
   border: none;
   border-bottom: 1px solid transparent;
@@ -628,7 +678,7 @@ main { flex: 1; }
   margin: 0;
 }
 .search-dialog::backdrop {
-  background: color-mix(in srgb, var(--ink) 32%, transparent);
+  background: var(--scrim);
   backdrop-filter: blur(3px);
 }
 .search-panel {
@@ -640,7 +690,7 @@ main { flex: 1; }
   max-height: min(80dvh, 40rem);
   background: var(--paper);
   border: 1px solid var(--rule);
-  border-radius: 4px;
+  border-radius: var(--r-box);
   box-shadow: 0 24px 60px -20px rgba(43, 38, 32, 0.35);
   display: flex;
   flex-direction: column;
@@ -657,7 +707,9 @@ main { flex: 1; }
   font: inherit;
   font-size: var(--step-1);
   flex: 1;
+  /* Ô nhập phải thấy được trước khi focus, nếu không cả dialog trông trống. */
   border: none;
+  border-bottom: 1px solid var(--rule-strong);
   background: transparent;
   color: var(--ink);
   padding: 0.3rem 0;
@@ -696,15 +748,15 @@ main { flex: 1; }
   margin-bottom: 0.15rem;
 }
 .search-results p {
-  font-size: 0.85rem;
+  font-size: var(--step--2);
   color: var(--ink-soft);
   line-height: 1.6;
 }
 .search-results mark {
-  background: color-mix(in srgb, var(--moss) 22%, transparent);
+  background: var(--moss-line);
   color: inherit;
   padding: 0 0.1em;
-  border-radius: 1px;
+  border-radius: var(--r-mark);
 }
 
 .search-hint {
