@@ -16,7 +16,7 @@ Dừng chân nhâm nhi ly cà phê hẹn trước
 Ngắm hoàng hôn chiều nhuộm đỏ cả không gian
 
 Tựa vai nhau qua Đắk Nông đại ngàn
-Dừng xe bên đường ngắm cầu Sêrêpôk
+Dừng xe bên đường ngắm cầu Sê Rê Pốk
 Chiều tà buông soi bóng hình dưới nước
 Khoảnh khắc yên bình lưu giữ chẳng phai phôi.
 

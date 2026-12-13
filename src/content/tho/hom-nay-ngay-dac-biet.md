@@ -6,7 +6,7 @@ excerpt: ""
 ---
 
 Hôm nay ngày đặc biệt
-Dành cho cánh Mày Râu
+Dành cho cánh mày râu
 Không phải ai cũng biết
 Cũng luôn nhớ trong đầu
 
